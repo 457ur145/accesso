@@ -712,6 +712,44 @@ async def add_accessibility_info(info: AccessibilityInfo):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error adding accessibility info: {str(e)}")
 
+@app.get("/api/assistive-tech")
+async def get_assistive_tech(category: Optional[str] = None, price_range: Optional[str] = None):
+    """Get assistive technology information with optional filtering"""
+    try:
+        query = {}
+        if category:
+            query["category"] = category
+        if price_range:
+            query["price_range"] = price_range
+            
+        cursor = database.assistive_tech.find(query).sort("name", 1)
+        tech_list = await cursor.to_list(length=None)
+        return [AssistiveTech(**tech) for tech in tech_list]
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error fetching assistive tech: {str(e)}")
+
+@app.get("/api/assistive-tech/categories")
+async def get_assistive_tech_categories():
+    """Get available assistive technology categories"""
+    try:
+        categories = await database.assistive_tech.distinct("category")
+        return {"categories": categories}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error fetching categories: {str(e)}")
+
+@app.get("/api/assistive-tech/free")
+async def get_free_assistive_tech():
+    """Get only free assistive technology options"""
+    try:
+        cursor = database.assistive_tech.find({"price_range": "free"}).sort("category", 1)
+        tech_list = await cursor.to_list(length=None)
+        return [AssistiveTech(**tech) for tech in tech_list]
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error fetching free assistive tech: {str(e)}")
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app=app, host="0.0.0.0", port=8001)
