@@ -341,7 +341,138 @@ async def init_database():
             "title": "Disability Pension System - 障害年金",
             "content": "Sistema de pensiones por discapacidad japonés. Grado 1: ¥993,750/año, Grado 2: ¥795,000/año (2023). Cobertura médica nacional disponible para personas con discapacidad.",
             "tags": ["障害年金", "等級", "国民健康保険"]
+        },
+        
+        # GLOBAL ASSISTIVE TECHNOLOGY INFORMATION
+        {
+            "country": "GLOBAL",
+            "category": "assistive_tech",
+            "title": "Ayudas de Movilidad Gratuitas y de Bajo Costo",
+            "content": "Bastones: gratuitos en programas gubernamentales y ONG. Sillas de ruedas manuales: préstamos gratuitos disponibles. Programas como MonTECH (préstamos gratuitos), TechOWL (ayuda hasta $400), programas estatales de préstamo de dispositivos. Modificaciones del hogar: barras de apoyo, rampas portátiles.",
+            "tags": ["movilidad", "gratuito", "préstamos", "modificaciones hogar"]
+        },
+        {
+            "country": "GLOBAL", 
+            "category": "assistive_tech",
+            "title": "Tecnología de Comunicación Accesible",
+            "content": "Servicios gratuitos: CapTel y CaptionCall (subtítulos telefónicos financiados por gobierno). Aplicaciones móviles gratuitas de texto-a-voz. Tabletas y teléfonos especializados disponibles en programas de préstamo. Dispositivos de comunicación aumentativa (CAC) - préstamos disponibles.",
+            "tags": ["comunicación", "subtítulos", "texto-voz", "CAC"]
+        },
+        {
+            "country": "GLOBAL",
+            "category": "assistive_tech", 
+            "title": "Ayudas Visuales y Auditivas",
+            "content": "Lupas gratuitas en programas comunitarios. Software lector de pantalla gratuito: NVDA, ORCA. Audífonos: programas gubernamentales de subsidio. Alertas visuales y vibratorias: dispositivos de bajo costo disponibles. Aplicaciones móviles gratuitas para magnificación y lectura.",
+            "tags": ["visual", "auditivo", "lupas", "lectores pantalla", "audífonos"]
+        },
+        {
+            "country": "GLOBAL",
+            "category": "assistive_tech",
+            "title": "Tecnología para Vida Diaria y Trabajo",
+            "content": "Abridores automáticos de puertas. Dispositivos domóticos de bajo costo (interruptores inteligentes). Herramientas de agarre adaptadas. Software de productividad accesible gratuito. Teclados y ratones adaptativos. Programas de financiamiento para equipos de trabajo.",
+            "tags": ["vida diaria", "trabajo", "domótica", "herramientas", "financiamiento"]
         }
+    ]
+    
+    # Assistive Technology Database - Comprehensive catalog
+    assistive_tech_data = [
+        {
+            "name": "Bastón Blanco",
+            "description": "Bastón de movilidad para personas con discapacidad visual. Ayuda en navegación y detección de obstáculos.",
+            "category": "mobility",
+            "price_range": "free",
+            "availability": "global",
+            "free_alternatives": ["Programas gubernamentales", "Organizaciones de ciegos", "ONCE (España)", "NFB (EE.UU.)"],
+            "cost_info": "Generalmente gratuito a través de organizaciones especializadas",
+            "where_to_get": ["Organizaciones de personas ciegas", "Servicios sociales", "Hospitales", "Centros de rehabilitación"],
+            "tags": ["ceguera", "movilidad", "navegación", "gratuito"],
+            "countries": ["ES", "US", "CA", "MX", "BR", "AR", "CL", "PE", "CN", "JP", "TH", "AU", "RU", "IN", "KR"]
+        },
+        {
+            "name": "Silla de Ruedas Manual Estándar",
+            "description": "Silla de ruedas manual básica para movilidad independiente. Plegable y ligera.",
+            "category": "mobility", 
+            "price_range": "low_cost",
+            "availability": "global",
+            "free_alternatives": ["Programas de préstamo estatales", "Cruz Roja", "Fundaciones benéficas", "Reciclaje de equipos médicos"],
+            "cost_info": "$100-300 USD nuevas, gratuitas en programas de préstamo",
+            "where_to_get": ["Programas gubernamentales", "Organizaciones benéficas", "Suministros médicos", "Programas de préstamo de AT"],
+            "tags": ["movilidad", "manual", "independencia", "préstamo"],
+            "countries": ["ES", "US", "CA", "MX", "BR", "AR", "CL", "PE", "CN", "JP", "TH", "AU", "RU", "IN", "KR"]
+        },
+        {
+            "name": "NVDA - Lector de Pantalla",
+            "description": "Software gratuito de código abierto que lee el contenido de pantalla en voz alta para personas ciegas.",
+            "category": "vision",
+            "price_range": "free",
+            "availability": "global",
+            "free_alternatives": ["ORCA (Linux)", "VoiceOver (Mac/iOS gratuito)", "TalkBack (Android gratuito)"],
+            "cost_info": "Completamente gratuito, donaciones opcionales",
+            "where_to_get": ["nvaccess.org", "Tiendas de aplicaciones", "Centros de tecnología asistiva"],
+            "tags": ["ceguera", "software", "gratuito", "código abierto"],
+            "countries": ["ES", "US", "CA", "MX", "BR", "AR", "CL", "PE", "CN", "JP", "TH", "AU", "RU", "IN", "KR"]
+        },
+        {
+            "name": "CapTel - Servicio de Subtítulos Telefónicos",
+            "description": "Servicio gratuito que proporciona subtítulos en tiempo real durante llamadas telefónicas.",
+            "category": "hearing",
+            "price_range": "free",
+            "availability": "regional",
+            "free_alternatives": ["CaptionCall", "InnoCaption", "Hamilton CapTel"],
+            "cost_info": "Gratuito, financiado por programas gubernamentales",
+            "where_to_get": ["captel.com", "Proveedores de telecomunicaciones", "Servicios para personas sordas"],
+            "tags": ["sordera", "teléfono", "subtítulos", "tiempo real"],
+            "countries": ["US", "CA"]
+        },
+        {
+            "name": "Dispositivos de Comunicación Aumentativa (CAC)",
+            "description": "Tabletas y dispositivos especializados para personas con dificultades del habla. Incluyen símbolos, texto-a-voz.",
+            "category": "communication",
+            "price_range": "high_cost",
+            "availability": "global",
+            "free_alternatives": ["Proloquo2Go (apps móviles)", "Programas de préstamo AT", "Fundaciones especializadas"],
+            "cost_info": "$1,000-8,000 USD, pero disponibles en préstamo gratuito",
+            "where_to_get": ["Programas de tecnología asistiva", "Centros de habla y lenguaje", "Fundaciones", "Seguros médicos"],
+            "tags": ["comunicación", "habla", "símbolos", "texto-voz"],
+            "countries": ["ES", "US", "CA", "MX", "BR", "AR", "CL", "PE", "CN", "JP", "TH", "AU", "RU", "IN", "KR"]
+        },
+        {
+            "name": "Amplificadores de Sonido Personal",
+            "description": "Dispositivos portátiles que amplifican sonidos ambientales para personas con pérdida auditiva leve.",
+            "category": "hearing",
+            "price_range": "low_cost",
+            "availability": "global",
+            "free_alternatives": ["Apps de amplificación móvil", "Programas comunitarios de audífonos"],
+            "cost_info": "$20-200 USD, apps móviles gratuitas disponibles",
+            "where_to_get": ["Farmacias", "Tiendas de electrónicos", "Amazon", "Programas de salud auditiva"],
+            "tags": ["audición", "amplificación", "portátil", "bajo costo"],
+            "countries": ["ES", "US", "CA", "MX", "BR", "AR", "CL", "PE", "CN", "JP", "TH", "AU", "RU", "IN", "KR"]
+        },
+        {
+            "name": "Barras de Apoyo para Baño",
+            "description": "Barras de seguridad instalables en baños para ayudar en transferencias y prevenir caídas.",
+            "category": "daily_living",
+            "price_range": "low_cost",
+            "availability": "global",
+            "free_alternatives": ["Programas de modificación del hogar", "Organizaciones de veteranos", "Servicios sociales"],
+            "cost_info": "$15-100 USD, instalación gratuita en algunos programas",
+            "where_to_get": ["Ferreterías", "Suministros médicos", "Programas gubernamentales", "Organizaciones benéficas"],
+            "tags": ["baño", "seguridad", "caídas", "transferencias"],
+            "countries": ["ES", "US", "CA", "MX", "BR", "AR", "CL", "PE", "CN", "JP", "TH", "AU", "RU", "IN", "KR"]
+        },
+        {
+            "name": "Teclados de Alto Contraste y Teclas Grandes",
+            "description": "Teclados especializados con teclas grandes y alto contraste para personas con discapacidad visual o motriz.",
+            "category": "cognitive",
+            "price_range": "medium_cost",
+            "availability": "global",
+            "free_alternatives": ["Software de teclado en pantalla", "Configuraciones de accesibilidad del SO", "Apps móviles"],
+            "cost_info": "$50-300 USD, software gratuito como alternativa",
+            "where_to_get": ["Tiendas de tecnología asistiva", "Amazon", "Programas de AT", "Centros de rehabilitación"],
+            "tags": ["visión", "motor", "teclado", "alto contraste"],
+            "countries": ["ES", "US", "CA", "MX", "BR", "AR", "CL", "PE", "CN", "JP", "TH", "AU", "RU", "IN", "KR"]
+        }
+    ]
     ]
     
     # Check if accessibility info already exists
