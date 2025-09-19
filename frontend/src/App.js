@@ -131,9 +131,11 @@ function App() {
     "¿Cuáles son las leyes de accesibilidad en España?",
     "¿Qué ayudas económicas hay para personas con discapacidad en México?",
     "Normas de construcción accesible en Estados Unidos",
-    "Accesibilidad web WCAG en Canadá",
-    "¿Cómo hacer mi sitio web accesible?",
-    "Derechos de personas con discapacidad en Brasil"
+    "¿Qué ayudas técnicas gratuitas existen para movilidad?",
+    "¿Cómo hacer mi sitio web accesible según WCAG?",
+    "Necesito un lector de pantalla gratuito",
+    "¿Dónde conseguir silla de ruedas sin costo?",
+    "Dispositivos de comunicación para personas mudas"
   ];
 
   return (
