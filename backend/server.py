@@ -1,75 +1,348 @@
-from fastapi import FastAPI, APIRouter
-from dotenv import load_dotenv
-from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+from typing import List, Optional, Dict, Any
+import motor.motor_asyncio
 import os
-import logging
-from pathlib import Path
-from pydantic import BaseModel, Field
-from typing import List
+from datetime import datetime, timezone
 import uuid
-from datetime import datetime
+from dotenv import load_dotenv
+from contextlib import asynccontextmanager
 
+# Load environment variables
+load_dotenv()
 
-ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
+# Database configuration
+MONGO_URL = os.environ.get("MONGO_URL", "mongodb://localhost:27017")
+DATABASE_NAME = "accessibility_ai"
 
-# MongoDB connection
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+# LLM Configuration
+EMERGENT_LLM_KEY = os.environ.get("EMERGENT_LLM_KEY", "sk-emergent-235B021558f7636829")
 
-# Create the main app without a prefix
-app = FastAPI()
+# Global database connection
+mongodb_client = None
+database = None
 
-# Create a router with the /api prefix
-api_router = APIRouter(prefix="/api")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
+    global mongodb_client, database
+    mongodb_client = motor.motor_asyncio.AsyncIOMotorClient(MONGO_URL)
+    database = mongodb_client[DATABASE_NAME]
+    print(f"Connected to MongoDB: {DATABASE_NAME}")
+    
+    # Initialize collections and indexes
+    await init_database()
+    
+    yield
+    
+    # Shutdown
+    if mongodb_client:
+        mongodb_client.close()
+        print("MongoDB connection closed")
 
+app = FastAPI(
+    title="Global Accessibility AI System",
+    description="AI expert system for worldwide accessibility information",
+    version="1.0.0",
+    lifespan=lifespan
+)
 
-# Define Models
-class StatusCheck(BaseModel):
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
-
-class StatusCheckCreate(BaseModel):
-    client_name: str
-
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
-
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
-
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
-
-# Include the router in the main app
-app.include_router(api_router)
-
+# CORS middleware
 app.add_middleware(
     CORSMiddleware,
+    allow_origins=["*"],
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+# Pydantic models
+class ChatMessage(BaseModel):
+    id: str = None
+    session_id: str
+    user_message: str
+    ai_response: str = ""
+    timestamp: datetime = None
+    country: Optional[str] = None
+    category: Optional[str] = None  # legal, physical, digital, financial
+    
+    def __init__(self, **data):
+        if 'id' not in data or data['id'] is None:
+            data['id'] = str(uuid.uuid4())
+        if 'timestamp' not in data or data['timestamp'] is None:
+            data['timestamp'] = datetime.now(timezone.utc)
+        super().__init__(**data)
 
-@app.on_event("shutdown")
-async def shutdown_db_client():
-    client.close()
+class ChatRequest(BaseModel):
+    message: str
+    session_id: str
+    country: Optional[str] = None
+    language: str = "es"
+
+class AccessibilityInfo(BaseModel):
+    id: str = None
+    country: str
+    category: str  # legal, physical, digital, financial
+    title: str
+    content: str
+    source_url: Optional[str] = None
+    last_updated: datetime = None
+    tags: List[str] = []
+    
+    def __init__(self, **data):
+        if 'id' not in data or data['id'] is None:
+            data['id'] = str(uuid.uuid4())
+        if 'last_updated' not in data or data['last_updated'] is None:
+            data['last_updated'] = datetime.now(timezone.utc)
+        super().__init__(**data)
+
+class Country(BaseModel):
+    id: str = None
+    name: str
+    code: str  # ISO country code
+    language: str
+    accessibility_score: Optional[float] = None
+    last_updated: datetime = None
+    
+    def __init__(self, **data):
+        if 'id' not in data or data['id'] is None:
+            data['id'] = str(uuid.uuid4())
+        if 'last_updated' not in data or data['last_updated'] is None:
+            data['last_updated'] = datetime.now(timezone.utc)
+        super().__init__(**data)
+
+# Initialize database with sample data
+async def init_database():
+    """Initialize database with countries and sample accessibility information"""
+    
+    # Countries to initialize
+    countries_data = [
+        {"name": "España", "code": "ES", "language": "es"},
+        {"name": "United States", "code": "US", "language": "en"},
+        {"name": "Canada", "code": "CA", "language": "en"},
+        {"name": "México", "code": "MX", "language": "es"},
+        {"name": "Brasil", "code": "BR", "language": "pt"},
+        {"name": "Argentina", "code": "AR", "language": "es"},
+        {"name": "Chile", "code": "CL", "language": "es"},
+        {"name": "Perú", "code": "PE", "language": "es"},
+        {"name": "China", "code": "CN", "language": "zh"},
+        {"name": "Japan", "code": "JP", "language": "ja"},
+        {"name": "Thailand", "code": "TH", "language": "th"},
+        {"name": "Australia", "code": "AU", "language": "en"},
+        {"name": "Russia", "code": "RU", "language": "ru"},
+        {"name": "India", "code": "IN", "language": "en"},
+        {"name": "South Korea", "code": "KR", "language": "ko"}
+    ]
+    
+    # Check if countries already exist
+    existing_countries = await database.countries.count_documents({})
+    if existing_countries == 0:
+        for country_data in countries_data:
+            country = Country(**country_data)
+            await database.countries.insert_one(country.dict())
+        print(f"Initialized {len(countries_data)} countries")
+    
+    # Sample accessibility information for Spain
+    spain_info = [
+        {
+            "country": "ES",
+            "category": "legal",
+            "title": "Ley General de discapacidad",
+            "content": "Real Decreto Legislativo 1/2013, de 29 de noviembre, por el que se aprueba el Texto Refundido de la Ley General de derechos de las personas con discapacidad y de su inclusión social. Esta ley establece el régimen de infracciones y sanciones en materia de igualdad de oportunidades, no discriminación y accesibilidad universal de las personas con discapacidad.",
+            "tags": ["ley", "derechos", "inclusión", "discriminación"]
+        },
+        {
+            "country": "ES",
+            "category": "physical",
+            "title": "Código Técnico de la Edificación - Accesibilidad",
+            "content": "El CTE establece las condiciones de accesibilidad en los edificios: rampas con pendiente máxima del 10%, puertas de 80cm de ancho mínimo, ascensores accesibles, plazas de aparcamiento reservadas (1 plaza por cada 40 o fracción).",
+            "tags": ["edificación", "rampas", "ascensores", "aparcamiento"]
+        },
+        {
+            "country": "ES",
+            "category": "digital",
+            "title": "Real Decreto 1112/2018 sobre accesibilidad web",
+            "content": "Transpone la Directiva europea sobre accesibilidad de sitios web y aplicaciones móviles del sector público. Exige cumplimiento de WCAG 2.1 nivel AA para organismos públicos.",
+            "tags": ["web", "WCAG", "digital", "público"]
+        },
+        {
+            "country": "ES",
+            "category": "financial",
+            "title": "Prestaciones por discapacidad",
+            "content": "Pensión no contributiva de invalidez: hasta 6.804,60€ anuales (2023). Complemento de ayuda para cuidados: hasta 525€ mensuales. Deducción fiscal por discapacidad: 3.000€ (grado ≥33%) o 9.000€ (grado ≥65%).",
+            "tags": ["pensión", "ayudas", "deducción", "cuidados"]
+        }
+    ]
+    
+    # Check if accessibility info already exists
+    existing_info = await database.accessibility_info.count_documents({"country": "ES"})
+    if existing_info == 0:
+        for info_data in spain_info:
+            info = AccessibilityInfo(**info_data)
+            await database.accessibility_info.insert_one(info.dict())
+        print(f"Initialized {len(spain_info)} accessibility records for Spain")
+
+# LLM Integration
+async def get_ai_response(user_message: str, session_id: str, country: str = None):
+    """Get AI response using emergent integrations"""
+    try:
+        from emergentintegrations.llm.chat import LlmChat, UserMessage
+        
+        # Get relevant context from database
+        context = await get_accessibility_context(user_message, country)
+        
+        # Create system message with accessibility expertise
+        system_message = f"""Eres un experto mundial en accesibilidad física, digital y legal. Tu objetivo es ayudar a las personas a entender las leyes, ayudas y requerimientos de accesibilidad en diferentes países.
+
+CONOCIMIENTO CONTEXTUAL:
+{context}
+
+INSTRUCCIONES:
+1. Responde siempre en español, sin importar el idioma de la pregunta
+2. Proporciona información específica y actualizada sobre accesibilidad
+3. Si no tienes información específica de un país, indica qué países sí cubres
+4. Incluye referencias a leyes específicas cuando sea posible
+5. Sugiere pasos concretos para resolver problemas de accesibilidad
+6. Diferencia entre accesibilidad física, digital y legal
+7. Menciona ayudas económicas disponibles cuando sea relevante
+
+Países que cubres principalmente: España, Estados Unidos, Canadá, México, Brasil, Argentina, Chile, Perú, China, Japón, Tailandia, Australia, Rusia, India, Corea del Sur.
+"""
+        
+        # Initialize chat
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=session_id,
+            system_message=system_message
+        ).with_model("openai", "gpt-4o")
+        
+        # Send message and get response
+        user_msg = UserMessage(text=user_message)
+        response = await chat.send_message(user_msg)
+        
+        return response
+        
+    except Exception as e:
+        print(f"Error getting AI response: {str(e)}")
+        return "Lo siento, hay un problema técnico. Por favor, intenta de nuevo en unos momentos."
+
+async def get_accessibility_context(user_message: str, country: str = None):
+    """Get relevant accessibility information from database"""
+    try:
+        # Search for relevant information
+        query = {}
+        if country:
+            query["country"] = country.upper()
+        
+        # Get accessibility information
+        cursor = database.accessibility_info.find(query).limit(5)
+        info_list = await cursor.to_list(length=5)
+        
+        if not info_list:
+            return "No se encontró información específica en la base de datos para este país."
+        
+        context = "INFORMACIÓN DE ACCESIBILIDAD DISPONIBLE:\n\n"
+        for info in info_list:
+            context += f"País: {info['country']}\n"
+            context += f"Categoría: {info['category']}\n"
+            context += f"Título: {info['title']}\n"
+            context += f"Contenido: {info['content']}\n"
+            context += f"Tags: {', '.join(info['tags'])}\n"
+            context += "-" * 50 + "\n"
+        
+        return context
+        
+    except Exception as e:
+        print(f"Error getting context: {str(e)}")
+        return "Error al obtener contexto de la base de datos."
+
+# API Endpoints
+
+@app.get("/api/health")
+async def health_check():
+    """Health check endpoint"""
+    return {"status": "healthy", "service": "Global Accessibility AI System"}
+
+@app.get("/api/countries", response_model=List[Country])
+async def get_countries():
+    """Get all supported countries"""
+    try:
+        cursor = database.countries.find().sort("name", 1)
+        countries = await cursor.to_list(length=None)
+        return [Country(**country) for country in countries]
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error fetching countries: {str(e)}")
+
+@app.post("/api/chat")
+async def chat_endpoint(request: ChatRequest):
+    """Main chat endpoint for accessibility queries"""
+    try:
+        # Get AI response
+        ai_response = await get_ai_response(
+            request.message, 
+            request.session_id, 
+            request.country
+        )
+        
+        # Save chat message to database
+        chat_message = ChatMessage(
+            session_id=request.session_id,
+            user_message=request.message,
+            ai_response=ai_response,
+            country=request.country
+        )
+        
+        await database.chat_messages.insert_one(chat_message.dict())
+        
+        return {
+            "response": ai_response,
+            "session_id": request.session_id,
+            "timestamp": chat_message.timestamp
+        }
+        
+    except Exception as e:
+        print(f"Chat error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error processing chat: {str(e)}")
+
+@app.get("/api/chat/{session_id}")
+async def get_chat_history(session_id: str):
+    """Get chat history for a session"""
+    try:
+        cursor = database.chat_messages.find(
+            {"session_id": session_id}
+        ).sort("timestamp", 1)
+        
+        messages = await cursor.to_list(length=None)
+        return [ChatMessage(**msg) for msg in messages]
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error fetching chat history: {str(e)}")
+
+@app.get("/api/accessibility/{country}")
+async def get_accessibility_info(country: str):
+    """Get accessibility information for a specific country"""
+    try:
+        cursor = database.accessibility_info.find(
+            {"country": country.upper()}
+        ).sort("category", 1)
+        
+        info_list = await cursor.to_list(length=None)
+        return [AccessibilityInfo(**info) for info in info_list]
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error fetching accessibility info: {str(e)}")
+
+@app.post("/api/accessibility")
+async def add_accessibility_info(info: AccessibilityInfo):
+    """Add new accessibility information (admin endpoint)"""
+    try:
+        await database.accessibility_info.insert_one(info.dict())
+        return {"message": "Accessibility information added successfully", "id": info.id}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error adding accessibility info: {str(e)}")
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app=app, host="0.0.0.0", port=8001)
