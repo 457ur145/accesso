@@ -83,7 +83,7 @@ class ChatRequest(BaseModel):
 class AccessibilityInfo(BaseModel):
     id: str = None
     country: str
-    category: str  # legal, physical, digital, financial
+    category: str  # legal, physical, digital, financial, assistive_tech
     title: str
     content: str
     source_url: Optional[str] = None
@@ -95,6 +95,24 @@ class AccessibilityInfo(BaseModel):
             data['id'] = str(uuid.uuid4())
         if 'last_updated' not in data or data['last_updated'] is None:
             data['last_updated'] = datetime.now(timezone.utc)
+        super().__init__(**data)
+
+class AssistiveTech(BaseModel):
+    id: str = None
+    name: str
+    description: str
+    category: str  # mobility, communication, vision, hearing, cognitive, daily_living
+    price_range: str  # free, low_cost, medium_cost, high_cost
+    availability: str  # global, regional, country_specific
+    free_alternatives: List[str] = []
+    cost_info: Optional[str] = None
+    where_to_get: List[str] = []
+    tags: List[str] = []
+    countries: List[str] = []  # Countries where available
+    
+    def __init__(self, **data):
+        if 'id' not in data or data['id'] is None:
+            data['id'] = str(uuid.uuid4())
         super().__init__(**data)
 
 class Country(BaseModel):
