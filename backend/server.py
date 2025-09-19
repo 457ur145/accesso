@@ -143,8 +143,9 @@ async def init_database():
             await database.countries.insert_one(country.dict())
         print(f"Initialized {len(countries_data)} countries")
     
-    # Sample accessibility information for Spain
-    spain_info = [
+    # Comprehensive accessibility information for all supported countries
+    accessibility_info_data = [
+        # SPAIN
         {
             "country": "ES",
             "category": "legal",
@@ -172,6 +173,156 @@ async def init_database():
             "title": "Prestaciones por discapacidad",
             "content": "Pensión no contributiva de invalidez: hasta 6.804,60€ anuales (2023). Complemento de ayuda para cuidados: hasta 525€ mensuales. Deducción fiscal por discapacidad: 3.000€ (grado ≥33%) o 9.000€ (grado ≥65%).",
             "tags": ["pensión", "ayudas", "deducción", "cuidados"]
+        },
+        
+        # UNITED STATES
+        {
+            "country": "US",
+            "category": "legal",
+            "title": "Americans with Disabilities Act (ADA)",
+            "content": "Ley de 1990 que prohíbe la discriminación por discapacidad. Los estándares ADA 2010 se aplican a edificios nuevos y modificados. Títulos I-V cubren empleo, servicios públicos, acomodaciones públicas, telecomunicaciones y disposiciones diversas.",
+            "tags": ["ADA", "discriminación", "empleo", "servicios públicos"]
+        },
+        {
+            "country": "US",
+            "category": "digital",
+            "title": "Section 508 - Rehabilitation Act",
+            "content": "Requiere que toda la tecnología de información federal sea accesible. La actualización de 2017 alinea con WCAG 2.0. Se aplica a sitios web, software, documentos electrónicos y aplicaciones móviles de agencias federales.",
+            "tags": ["Section 508", "federal", "WCAG", "tecnología"]
+        },
+        {
+            "country": "US",
+            "category": "physical",
+            "title": "ADA 2010 Standards for Accessible Design",
+            "content": "Rampas: pendiente máxima 1:12 (8.33%). Puertas: ancho mínimo 32 pulgadas. Ascensores obligatorios en edificios de 3+ pisos. Estacionamiento: 1 espacio accesible por cada 25 espacios regulares.",
+            "tags": ["diseño", "rampas", "puertas", "estacionamiento"]
+        },
+        {
+            "country": "US",
+            "category": "financial",
+            "title": "Social Security Disability Benefits",
+            "content": "SSDI: beneficios basados en historial laboral. SSI: hasta $914/mes (2023) para personas elegibles. Medicare/Medicaid para servicios médicos. Programas de asistencia tecnológica estatales disponibles.",
+            "tags": ["SSDI", "SSI", "Medicare", "asistencia tecnológica"]
+        },
+        
+        # CANADA
+        {
+            "country": "CA",
+            "category": "legal",
+            "title": "Accessible Canada Act (ACA)",
+            "content": "Ley federal de 2019 que establece estándares de accesibilidad nacional. Cubre organizaciones federales, transporte y comunicaciones. Objetivo: Canadá libre de barreras para 2040.",
+            "tags": ["ACA", "federal", "barreras", "2040"]
+        },
+        {
+            "country": "CA",
+            "category": "digital",
+            "title": "AODA - Accessibility for Ontarians with Disabilities Act",
+            "content": "Ley de Ontario de 2005. Requiere WCAG 2.0 AA para sitios web. Meta: Ontario completamente accesible para 2025. Multas hasta CAD $100,000/día por incumplimiento.",
+            "tags": ["AODA", "Ontario", "WCAG", "2025"]
+        },
+        {
+            "country": "CA",
+            "category": "physical",
+            "title": "Canadian Building Codes - Accessibility",
+            "content": "Código Nacional de Construcción de Canadá establece requisitos de accesibilidad. Rampas: pendiente máxima 1:12. Puertas: ancho mínimo 800mm. Ascensores requeridos según altura del edificio.",
+            "tags": ["construcción", "rampas", "puertas", "códigos"]
+        },
+        {
+            "country": "CA",
+            "category": "financial",
+            "title": "Canada Disability Benefits",
+            "content": "Canada Pension Plan Disability: hasta $1,538.67/mes (2023). Disability Tax Credit: hasta $8,870 (2023). Programas provinciales de asistencia adicional disponibles.",
+            "tags": ["CPP", "disability tax credit", "provincial"]
+        },
+        
+        # MEXICO
+        {
+            "country": "MX",
+            "category": "legal",
+            "title": "Ley General para la Inclusión de las Personas con Discapacidad",
+            "content": "Ley federal que establece derechos de inclusión y accesibilidad universal. Artículo 1 constitucional garantiza derechos. Adaptaciones progresivas obligatorias hasta 2025 y más allá.",
+            "tags": ["inclusión", "universal", "constitucional", "progresiva"]
+        },
+        {
+            "country": "MX",
+            "category": "physical",
+            "title": "Normas Oficiales Mexicanas (NOMs) - Accesibilidad",
+            "content": "Regulaciones técnicas nacionales para accesibilidad. Edificios públicos y privados deben cumplir adaptaciones arquitectónicas. Incluye señalización, braille, lengua de señas mexicana.",
+            "tags": ["NOMs", "arquitectónica", "señalización", "braille"]
+        },
+        {
+            "country": "MX",
+            "category": "digital",
+            "title": "Accesibilidad Digital México",
+            "content": "Sitios web gubernamentales deben ser accesibles. Implementación gradual de WCAG 2.1. Lengua de señas mexicana obligatoria en comunicaciones oficiales importantes.",
+            "tags": ["gobierno", "WCAG", "lengua de señas"]
+        },
+        {
+            "country": "MX",
+            "category": "financial",
+            "title": "Pensión para Personas con Discapacidad Permanente",
+            "content": "Programa federal: $3,100 pesos bimestrales (2023). Aplica a personas 0-64 años con discapacidad permanente. Programas estatales adicionales disponibles.",
+            "tags": ["pensión", "federal", "permanente", "bimestral"]
+        },
+        
+        # BRAZIL
+        {
+            "country": "BR",
+            "category": "legal",
+            "title": "Lei Brasileira de Inclusão (LBI) 13.146/2015",
+            "content": "Ley que garantiza accesibilidad en espacios públicos y privados, información y comunicación. Artículo 63 establece accesibilidad web obligatoria para órganos gubernamentales y empresas.",
+            "tags": ["LBI", "inclusão", "web", "governamental"]
+        },
+        {
+            "country": "BR",
+            "category": "physical",
+            "title": "ABNT NBR 9050 - Norma de Acessibilidade",
+            "content": "Norma técnica brasileña (edición 2020) para accesibilidad arquitectónica y urbana. Define condiciones para uso seguro y autónomo de edificios, espacios, mobiliario y equipamiento urbano.",
+            "tags": ["NBR 9050", "arquitetônica", "urbana", "mobiliário"]
+        },
+        {
+            "country": "BR",
+            "category": "digital",
+            "title": "ABNT NBR 17225 - Acessibilidade Digital",
+            "content": "Norma técnica para accesibilidad de sitios web y aplicaciones. Basada en WCAG, garantiza que personas con discapacidad puedan usar TICs con igualdad de oportunidades.",
+            "tags": ["NBR 17225", "WCAG", "TICs", "igualdad"]
+        },
+        {
+            "country": "BR",
+            "category": "financial",
+            "title": "Benefício de Prestação Continuada (BPC)",
+            "content": "Beneficio de un salario mínimo mensual para personas con discapacidad en situación de pobreza. En 2023: R$ 1.320/mes. No requiere contribución previa al INSS.",
+            "tags": ["BPC", "salário mínimo", "pobreza", "INSS"]
+        },
+        
+        # JAPAN
+        {
+            "country": "JP",
+            "category": "legal",
+            "title": "Barrier-Free Law - バリアフリー法",
+            "content": "Ley que promueve entornos accesibles en edificios, transporte y espacios públicos. Obliga características como entradas sin escalones, ascensores, bloques táctiles y puertas más anchas.",
+            "tags": ["barrier-free", "建築", "交通", "触覚ブロック"]
+        },
+        {
+            "country": "JP",
+            "category": "digital",
+            "title": "JIS X 8341-3 - Web Accessibility Standard",
+            "content": "Estándar industrial japonés obligatorio para organizaciones públicas y privadas. Alineado con WCAG 2.0 AA. Multas hasta ¥200,000 por incumplimiento. Actualizado cada 5 años.",
+            "tags": ["JIS X 8341", "WCAG", "obligatorio", "¥200,000"]
+        },
+        {
+            "country": "JP",
+            "category": "physical",
+            "title": "Building Standards Act - Accessibility Requirements",
+            "content": "Ley de Estándares de Construcción enmendada en 2025. Edificios nuevos de 2+ pisos requieren características de accesibilidad. Enfoque en seguridad estructural y eficiencia energética.",
+            "tags": ["建築基準法", "2025", "構造安全", "省エネ"]
+        },
+        {
+            "country": "JP",
+            "category": "financial",
+            "title": "Disability Pension System - 障害年金",
+            "content": "Sistema de pensiones por discapacidad japonés. Grado 1: ¥993,750/año, Grado 2: ¥795,000/año (2023). Cobertura médica nacional disponible para personas con discapacidad.",
+            "tags": ["障害年金", "等級", "国民健康保険"]
         }
     ]
     
