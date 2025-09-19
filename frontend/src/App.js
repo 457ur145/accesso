@@ -279,6 +279,10 @@ function App() {
                 <span className="category-icon">💰</span>
                 <span>Ayudas económicas</span>
               </div>
+              <div className="category-item">
+                <span className="category-icon">🛠️</span>
+                <span>Ayudas técnicas</span>
+              </div>
             </div>
           </div>
         </div>
