@@ -581,6 +581,51 @@ async def get_accessibility_context(user_message: str, country: str = None):
         print(f"Error getting context: {str(e)}")
         return "Error al obtener contexto de la base de datos."
 
+async def get_assistive_tech_context(user_message: str):
+    """Get relevant assistive technology information from database"""
+    try:
+        # Keywords that might indicate assistive technology questions
+        tech_keywords = [
+            "ayuda técnica", "ayuda tecnológica", "dispositivo", "equipo", "herramienta",
+            "bastón", "silla de ruedas", "audífono", "lupa", "teclado", "ratón", "software",
+            "aplicación", "app", "gratuito", "gratis", "bajo costo", "barato", "préstamo",
+            "movilidad", "comunicación", "visión", "audición", "tecnología asistiva",
+            "producto", "solución", "alternativa", "precio", "costo", "dónde comprar",
+            "dónde conseguir", "cómo obtener", "financiamiento", "subsidio"
+        ]
+        
+        # Check if the message contains assistive technology keywords
+        message_lower = user_message.lower()
+        has_tech_keywords = any(keyword in message_lower for keyword in tech_keywords)
+        
+        if not has_tech_keywords:
+            return ""
+        
+        # Get assistive technology information
+        cursor = database.assistive_tech.find({}).limit(10)
+        tech_list = await cursor.to_list(length=10)
+        
+        if not tech_list:
+            return ""
+        
+        context = "INFORMACIÓN SOBRE AYUDAS TÉCNICAS Y TECNOLOGÍAS ASISTIVAS:\n\n"
+        for tech in tech_list:
+            context += f"Nombre: {tech['name']}\n"
+            context += f"Descripción: {tech['description']}\n"
+            context += f"Categoría: {tech['category']}\n"
+            context += f"Rango de precio: {tech['price_range']}\n"
+            context += f"Alternativas gratuitas: {', '.join(tech['free_alternatives'])}\n"
+            context += f"Información de costo: {tech['cost_info']}\n"
+            context += f"Dónde obtener: {', '.join(tech['where_to_get'])}\n"
+            context += f"Países disponibles: {', '.join(tech['countries'])}\n"
+            context += "-" * 50 + "\n"
+        
+        return context
+        
+    except Exception as e:
+        print(f"Error getting tech context: {str(e)}")
+        return ""
+
 # API Endpoints
 
 @app.get("/api/health")
