@@ -482,6 +482,14 @@ async def init_database():
             info = AccessibilityInfo(**info_data)
             await database.accessibility_info.insert_one(info.dict())
         print(f"Initialized {len(accessibility_info_data)} accessibility records for multiple countries")
+    
+    # Initialize assistive technology database
+    existing_tech = await database.assistive_tech.count_documents({})
+    if existing_tech == 0:
+        for tech_data in assistive_tech_data:
+            tech = AssistiveTech(**tech_data)
+            await database.assistive_tech.insert_one(tech.dict())
+        print(f"Initialized {len(assistive_tech_data)} assistive technology records")
 
 # LLM Integration
 async def get_ai_response(user_message: str, session_id: str, country: str = None):
