@@ -227,9 +227,7 @@ metadata:
   run_ui: true
 
 test_plan:
-  current_focus:
-    - "Chat API Endpoint with Context Retrieval"
-    - "Accessibility Information API"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
