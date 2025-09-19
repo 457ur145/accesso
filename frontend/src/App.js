@@ -22,7 +22,7 @@ function App() {
     setMessages([{
       id: 'welcome',
       type: 'ai',
-      content: '¡Hola! Soy tu asistente experto en accesibilidad global. Puedo ayudarte con información sobre leyes de accesibilidad, ayudas económicas, normas de construcción y accesibilidad digital en España, Estados Unidos, Canadá, México, Brasil, Argentina, Chile, Perú, China, Japón, Tailandia, Australia, Rusia, India y Corea del Sur.\n\n¿En qué puedo ayudarte hoy?',
+      content: '¡Hola! Soy tu asistente experto en accesibilidad global. Puedo ayudarte con:\n\n🏛️ **Leyes de accesibilidad** (ADA, Section 508, AODA, LBI, etc.)\n🏗️ **Normas de construcción** accesible\n💻 **Accesibilidad web** (WCAG)\n💰 **Ayudas económicas** y subvenciones\n🛠️ **Ayudas técnicas** y tecnologías asistivas\n\n**¡PRIORIZO SIEMPRE SOLUCIONES GRATUITAS!** Te ayudo a encontrar dispositivos, software y recursos sin costo antes de opciones comerciales.\n\nCubro 15 países: España, Estados Unidos, Canadá, México, Brasil, Argentina, Chile, Perú, China, Japón, Tailandia, Australia, Rusia, India y Corea del Sur.\n\n¿En qué puedo ayudarte hoy?',
       timestamp: new Date()
     }]);
   }, []);
