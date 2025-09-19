@@ -327,12 +327,12 @@ async def init_database():
     ]
     
     # Check if accessibility info already exists
-    existing_info = await database.accessibility_info.count_documents({"country": "ES"})
+    existing_info = await database.accessibility_info.count_documents({})
     if existing_info == 0:
-        for info_data in spain_info:
+        for info_data in accessibility_info_data:
             info = AccessibilityInfo(**info_data)
             await database.accessibility_info.insert_one(info.dict())
-        print(f"Initialized {len(spain_info)} accessibility records for Spain")
+        print(f"Initialized {len(accessibility_info_data)} accessibility records for multiple countries")
 
 # LLM Integration
 async def get_ai_response(user_message: str, session_id: str, country: str = None):
